@@ -1,6 +1,12 @@
 services:
     redis:
         image: redis
+    postgres:
+        image: postgres
+        environment:
+            POSTGRES_DB: mydatabase
+            POSTGRES_USER: user
+            POSTGRES_PASSWORD: password
     frontend:
         build:
             context: ../example-app/frontend
@@ -14,9 +20,15 @@ services:
         depends_on:
             redis:
                 condition: service_started
+            postgres:
+                condition: service_started
         restart: unless-stopped
         ports:
             - "8080:8080"
         environment:
              REQUEST_ORIGIN: "http://localhost:5001"
              REDIS_HOST: redis
+             POSTGRES_HOST: postgres
+             POSTGRES_DATABASE: mydatabase
+             POSTGRES_USER: user
+             POSTGRES_PASSWORD: password
