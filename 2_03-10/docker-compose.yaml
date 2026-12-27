@@ -1,7 +1,7 @@
 services:
     redis:
         image: redis
-    postgres:
+    db:
         image: postgres:17
         environment:
             POSTGRES_DB: mydatabase
@@ -23,23 +23,19 @@ services:
             context: ../example-app/frontend
             args:
                 REACT_APP_BACKEND_URL: "/api"
-        ports:
-            - "5001:5001"
 
     backend:
         build: ../example-app/backend
         depends_on:
             redis:
                 condition: service_started
-            postgres:
+            db:
                 condition: service_started
         restart: unless-stopped
-        ports:
-            - "8080:8080"
         environment:
              REQUEST_ORIGIN: "http://localhost:8000"
              REDIS_HOST: redis
-             POSTGRES_HOST: postgres
+             POSTGRES_HOST: db
              POSTGRES_DATABASE: mydatabase
              POSTGRES_USER: user
              POSTGRES_PASSWORD: password
